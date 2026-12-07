@@ -1565,7 +1565,7 @@ function PlantApp({ plantId, onSwitchPlant, auth, sharedFleet, setSharedFleet })
       <header className="executive-header" style={{ background: '#10221B', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '4px solid #07E55E', flexWrap: 'wrap', gap: 10 }}>
         <div>
           <img src={`data:image/png;base64,${LOGO_B64}`} alt="Occicon" style={{ height: 44, display: 'block' }} />
-          <div className="executive-build" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: '#A9BDB0', letterSpacing: '0.08em', marginTop: 4 }}><span className="eb-long">CONTROL DE OPERACIÓN · {sharedFleet.fleet.length} UNIDADES · </span>build 2026-11-27-0010</div>
+          <div className="executive-build" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: '#A9BDB0', letterSpacing: '0.08em', marginTop: 4 }}><span className="eb-long">CONTROL DE OPERACIÓN · {sharedFleet.fleet.length} UNIDADES · </span>build 2026-12-07-1110</div>
         </div>
         <div className="executive-header-tools" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           {(plants.length > 1 || isAdmin) && (
@@ -5584,6 +5584,15 @@ function Despachos({ data, setData, username, setTab, sharedFleet, setSharedFlee
     };
   });
 
+  // Camión rentado / de emergencia: entra a la flotilla con su placa y se maneja como cualquier unidad
+  // (asignación, viajes, envío). No gasta el correlativo de "Unidad NN" y se puede quitar al terminar.
+  const addUnitRentada = () => {
+    const placa = window.prompt('Placa o nombre del camión rentado / de emergencia (saldrá como "Código de camión" en el envío):');
+    if (!placa || !placa.trim()) return;
+    setSharedFleet(d => ({ ...d, fleet: [...d.fleet, { id: `u${Date.now()}`, type: 'camion', num: 0, name: placa.trim().toUpperCase(), rentada: true, currentPlant: plantId }] }));
+    logAudit(setData, username, 'Unidad rentada agregada', placa.trim().toUpperCase());
+  };
+
   const renameUnit = (unitId, name) => setSharedFleet(d => ({
     ...d, fleet: d.fleet.map(u => u.id === unitId ? { ...u, name } : u),
   }));
@@ -5690,6 +5699,7 @@ function Despachos({ data, setData, username, setTab, sharedFleet, setSharedFlee
         <span style={{ fontSize: 12, fontWeight: 600, color: '#53665A', marginRight: 4 }}>¿Compraron equipo nuevo?</span>
         <Btn variant="ghost" onClick={() => addUnit('camion')}><Truck size={14} /> Agregar camión mixer</Btn>
         <Btn variant="ghost" onClick={() => addUnit('bomba')}><PumpIcon size={14} /> Agregar camión-bomba</Btn>
+        <Btn variant="ghost" onClick={addUnitRentada} style={{ borderColor: '#D9A85C', color: '#8A5A00' }}><Truck size={14} /> Camión rentado / emergente</Btn>
       </Card>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginTop: 16 }}>
@@ -5737,6 +5747,7 @@ function Despachos({ data, setData, username, setTab, sharedFleet, setSharedFlee
                   <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 22, color: '#17251D', display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}
                        onClick={() => startEdit(u)} title="Editar nombre">
                     {unitLabel(u)}
+                    {u.rentada && <span style={{ fontFamily: "'Inter', sans-serif", fontSize: 10, fontWeight: 700, color: '#8A5A00', background: '#FFF3DC', border: '1px solid #F2A900', borderRadius: 3, padding: '1px 6px' }}>RENTADO</span>}
                   </div>
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
