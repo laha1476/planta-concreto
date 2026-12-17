@@ -709,7 +709,7 @@ function normalizeData(d) {
     .map(q => ({
       numero: '', vendedor: '', vendedorTelefono: '', itemNombre: '', itemDescripcion: '', impuestoPct: 0, terminosPago: '',
       bombeoCantidad: 0, bombeoPrecio: 0, bombeoDescripcion: '',
-      colocacionCantidad: 0, colocacionPrecio: 0, colocacionDescripcion: '',
+      colocacionCantidad: 0, colocacionPrecio: 0, colocacionDescripcion: '', colocacionUnidad: 'm²',
       ordenProduccionId: null,
       ...q,
     }));
@@ -1565,7 +1565,7 @@ function PlantApp({ plantId, onSwitchPlant, auth, sharedFleet, setSharedFleet })
       <header className="executive-header" style={{ background: '#10221B', padding: '18px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '4px solid #07E55E', flexWrap: 'wrap', gap: 10 }}>
         <div>
           <img src={`data:image/png;base64,${LOGO_B64}`} alt="Occicon" style={{ height: 44, display: 'block' }} />
-          <div className="executive-build" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: '#A9BDB0', letterSpacing: '0.08em', marginTop: 4 }}><span className="eb-long">CONTROL DE OPERACIÓN · {sharedFleet.fleet.length} UNIDADES · </span>build 2026-12-07-1110</div>
+          <div className="executive-build" style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, color: '#A9BDB0', letterSpacing: '0.08em', marginTop: 4 }}><span className="eb-long">CONTROL DE OPERACIÓN · {sharedFleet.fleet.length} UNIDADES · </span>build 2026-12-17-1340</div>
         </div>
         <div className="executive-header-tools" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           {(plants.length > 1 || isAdmin) && (
@@ -3018,7 +3018,7 @@ function Cotizaciones({ data, setData, username, setTab, soloPropios }) {
     vigencia: '', notas: '', vendedor: soloPropios ? (username || '') : '', vendedorTelefono: '',
     itemNombre: '', itemDescripcion: '', impuestoPct: '', terminosPago: data.company.terminosPago || '',
     bombeoCantidad: '', bombeoPrecio: '', bombeoDescripcion: 'Incluye: Traslado de la Bomba, operador de la bomba y sus accesorios',
-    colocacionCantidad: '', colocacionPrecio: '', colocacionDescripcion: 'Incluye: Personal de colocación, tendido y vibrado del concreto.',
+    colocacionCantidad: '', colocacionPrecio: '', colocacionDescripcion: 'Incluye: Personal de colocación, tendido y vibrado del concreto.', colocacionUnidad: 'm²',
   };
   const [form, setForm] = useState(empty);
   const [error, setError] = useState('');
@@ -3069,7 +3069,7 @@ function Cotizaciones({ data, setData, username, setTab, soloPropios }) {
           itemDescripcion: form.itemDescripcion.trim(),
           volumeM3: vol, precioM3: precio, impuestoPct: impPct,
           bombeoCantidad: bombeoCant, bombeoPrecio: bombeoPrecio, bombeoDescripcion: form.bombeoDescripcion.trim(),
-          colocacionCantidad: colocacionCant, colocacionPrecio: colocacionPrecioNum, colocacionDescripcion: form.colocacionDescripcion.trim(),
+          colocacionCantidad: colocacionCant, colocacionPrecio: colocacionPrecioNum, colocacionDescripcion: form.colocacionDescripcion.trim(), colocacionUnidad: form.colocacionUnidad === 'm³' ? 'm³' : 'm²',
           subtotal: +subtotal.toFixed(2), total: +total.toFixed(2),
           vigencia: form.vigencia || null, notas: form.notas.trim(),
           vendedor: form.vendedor.trim(), vendedorTelefono: form.vendedorTelefono.trim(),
@@ -3102,7 +3102,7 @@ function Cotizaciones({ data, setData, username, setTab, soloPropios }) {
         itemDescripcion: form.itemDescripcion.trim(),
         volumeM3: vol, precioM3: precio, impuestoPct: impPct,
         bombeoCantidad: bombeoCant, bombeoPrecio: bombeoPrecio, bombeoDescripcion: form.bombeoDescripcion.trim(),
-        colocacionCantidad: colocacionCant, colocacionPrecio: colocacionPrecioNum, colocacionDescripcion: form.colocacionDescripcion.trim(),
+        colocacionCantidad: colocacionCant, colocacionPrecio: colocacionPrecioNum, colocacionDescripcion: form.colocacionDescripcion.trim(), colocacionUnidad: form.colocacionUnidad === 'm³' ? 'm³' : 'm²',
         subtotal: +subtotal.toFixed(2), total: +total.toFixed(2),
         vigencia: form.vigencia || null, notas: form.notas.trim(), estado: 'Pendiente', creadoPor: username || '',
         vendedor: form.vendedor.trim(), vendedorTelefono: form.vendedorTelefono.trim(),
@@ -3111,7 +3111,7 @@ function Cotizaciones({ data, setData, username, setTab, soloPropios }) {
     }));
     setForm({
       ...empty, clientId: form.clientId, vendedor: form.vendedor, vendedorTelefono: form.vendedorTelefono, terminosPago: form.terminosPago,
-      bombeoDescripcion: empty.bombeoDescripcion, colocacionDescripcion: empty.colocacionDescripcion,
+      bombeoDescripcion: empty.bombeoDescripcion, colocacionDescripcion: empty.colocacionDescripcion, colocacionUnidad: form.colocacionUnidad,
     });
     setError('');
   };
@@ -3129,6 +3129,7 @@ function Cotizaciones({ data, setData, username, setTab, soloPropios }) {
       bombeoDescripcion: q.bombeoDescripcion || empty.bombeoDescripcion,
       colocacionCantidad: q.colocacionCantidad ? String(q.colocacionCantidad) : '', colocacionPrecio: q.colocacionPrecio ? String(q.colocacionPrecio) : '',
       colocacionDescripcion: q.colocacionDescripcion || empty.colocacionDescripcion,
+      colocacionUnidad: q.colocacionUnidad === 'm³' ? 'm³' : 'm²',
     });
     setError('');
   };
@@ -3313,10 +3314,16 @@ function Cotizaciones({ data, setData, username, setTab, soloPropios }) {
           )}
 
           <div style={{ fontSize: 12, fontWeight: 700, color: '#53665A', margin: '14px 0 6px', paddingTop: 10, borderTop: '1px solid #D3DFD6' }}>Colocación (opcional)</div>
-          <Field label="Cantidad (m²)">
-            <input type="number" min="0" style={inputStyle} value={form.colocacionCantidad} onChange={e => setForm(f => ({ ...f, colocacionCantidad: e.target.value }))} placeholder="ej. 28" />
+          <Field label="Se cobra por">
+            <select style={inputStyle} value={form.colocacionUnidad === 'm³' ? 'm³' : 'm²'} onChange={e => setForm(f => ({ ...f, colocacionUnidad: e.target.value }))}>
+              <option value="m²">Metro cuadrado (m²)</option>
+              <option value="m³">Metro cúbico (m³)</option>
+            </select>
           </Field>
-          <Field label="Precio unitario (Q/m²)">
+          <Field label={`Cantidad (${form.colocacionUnidad === 'm³' ? 'm³' : 'm²'})`}>
+            <input type="number" min="0" style={inputStyle} value={form.colocacionCantidad} onChange={e => setForm(f => ({ ...f, colocacionCantidad: e.target.value }))} placeholder={form.colocacionUnidad === 'm³' ? 'ej. 7' : 'ej. 28'} />
+          </Field>
+          <Field label={`Precio unitario (Q/${form.colocacionUnidad === 'm³' ? 'm³' : 'm²'})`}>
             <input type="number" min="0" step="0.01" style={inputStyle} value={form.colocacionPrecio} onChange={e => setForm(f => ({ ...f, colocacionPrecio: e.target.value }))} placeholder="ej. 95" />
           </Field>
           <Field label="Descripción de la colocación">
@@ -3509,7 +3516,7 @@ function PrintableQuote({ quote, client, company, onClose }) {
     items.push({ nombre: 'Bombeo de Concreto', descripcion: quote.bombeoDescripcion, cantidad: quote.bombeoCantidad, unidad: 'm³', precio: quote.bombeoPrecio, total: quote.bombeoCantidad * quote.bombeoPrecio });
   }
   if (quote.colocacionCantidad > 0 && quote.colocacionPrecio > 0) {
-    items.push({ nombre: 'Colocación de Concreto', descripcion: quote.colocacionDescripcion, cantidad: quote.colocacionCantidad, unidad: 'm²', precio: quote.colocacionPrecio, total: quote.colocacionCantidad * quote.colocacionPrecio });
+    items.push({ nombre: 'Colocación de Concreto', descripcion: quote.colocacionDescripcion, cantidad: quote.colocacionCantidad, unidad: quote.colocacionUnidad === 'm³' ? 'm³' : 'm²', precio: quote.colocacionPrecio, total: quote.colocacionCantidad * quote.colocacionPrecio });
   }
 
   return (
